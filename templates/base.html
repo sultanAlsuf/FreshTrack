@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}FreshTrack{% endblock %}</title>
+  <link rel="stylesheet" href="/static/vendor/bootstrap/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="/static/vendor/bootstrap-icons/font/bootstrap-icons.min.css">
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {% block extra_css %}{% endblock %}
+</head>
+<body id="top">
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}
+<div id="global-flash">
+  {% for cat, msg in messages %}
+  <div class="alert alert-{{ cat }} alert-dismissible fade show" role="alert">
+    <i class="bi bi-{% if cat=='success' %}check-circle-fill{% elif cat=='danger' %}exclamation-circle-fill{% elif cat=='warning' %}exclamation-triangle-fill{% else %}info-circle-fill{% endif %} me-2"></i>
+    {{ msg }}
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+{% endwith %}
+
+{% if current_user.is_authenticated %}
+
+<!-- ═══ SIDEBAR ═══ -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-brand">
+      <div class="brand-icon"><i class="bi bi-box-seam-fill text-white"></i></div>
+      <span>FreshTrack</span>
+    </div>
+    <button class="btn btn-link p-1 d-lg-none" id="sidebarClose" style="color:var(--text3);font-size:1.1rem">
+      <i class="bi bi-x-lg"></i>
+    </button>
+  </div>
+
+  <div class="sidebar-user">
+        {% if current_user.profile_pic %}
+        <img src="{{ url_for('photo', name=current_user.profile_pic) }}" class="sidebar-avatar"  alt="Profile photo">
+        {% else %}
+        <span class="sidebar-avatar local-avatar"  aria-hidden="true">{{ current_user.full_name()[:1]|upper }}</span>
+
+        {% endif %}
+    <div style="min-width:0">
+      <div class="sidebar-user-name">{{ current_user.full_name() }}</div>
+      <div class="sidebar-user-email">{{ current_user.email }}</div>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-label">Main</div>
+    <a href="{{ url_for('dashboard') }}" class="nav-item {% if request.endpoint=='dashboard' %}active{% endif %}">
+      <i class="bi bi-grid-fill"></i><span>Dashboard</span>
+    </a>
+    <a href="{{ url_for('products') }}" class="nav-item {% if request.endpoint in ['products','product_detail'] %}active{% endif %}">
+      <i class="bi bi-basket3-fill"></i><span>My Products</span>
+    </a>
+    <a href="{{ url_for('add_product') }}" class="nav-item {% if request.endpoint=='add_product' %}active{% endif %}">
+      <i class="bi bi-plus-circle-fill"></i><span>Add Product</span>
+    </a>
+
+    <div class="nav-label">Collaborate</div>
+    <a href="{{ url_for('groups') }}" class="nav-item {% if 'group' in request.endpoint %}active{% endif %}">
+      <i class="bi bi-people-fill"></i><span>Groups</span>
+    </a>
+
+    <div class="nav-label">Tools</div>
+    <a href="{{ url_for('recipes') }}" class="nav-item {% if request.endpoint=='recipes' %}active{% endif %}">
+      <i class="bi bi-stars"></i><span>Recipe Ideas</span>
+    </a>
+    <a href="{{ url_for('notifications') }}" class="nav-item {% if request.endpoint=='notifications' %}active{% endif %}">
+      <i class="bi bi-bell-fill"></i><span>Notifications</span>
+          <span class="nav-badge" {% if not unread_notifications %}style="display:none"{% endif %}>{{ unread_notifications }}</span>
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <a href="{{ url_for('profile') }}" class="nav-item {% if request.endpoint=='profile' %}active{% endif %}">
+      <i class="bi bi-person-circle"></i><span>My Profile</span>
+    </a>
+      <form method="POST" action="{{ url_for('logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="nav-item w-100 border-0 bg-transparent" style="color:var(--red)">
+          <i class="bi bi-box-arrow-right"></i>Sign Out
+        </button>
+      </form>
+  </div>
+</aside>
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<!-- ═══ MAIN ═══ -->
+<div class="main-wrapper">
+  <header class="topbar">
+    <button class="topbar-hamburger" id="sidebarOpen">
+      <i class="bi bi-list"></i>
+    </button>
+    <div class="topbar-brand d-lg-none">
+      <div class="topbar-brand-icon"><i class="bi bi-box-seam-fill text-white" style="font-size:.7rem"></i></div>
+      <span style="font-weight:800;font-size:.95rem">FreshTrack</span>
+    </div>
+    <div class="topbar-title d-none d-lg-block">
+      {% block page_title %}{% endblock %}
+    </div>
+    <div class="topbar-spacer"></div>
+    <div class="topbar-actions">
+      <a href="{{ url_for('add_product') }}" class="topbar-icon-btn d-none d-sm-flex" title="Add Product">
+        <i class="bi bi-plus-lg" style="font-size:.85rem"></i>
+      </a>
+      <a href="{{ url_for('notifications') }}" class="topbar-icon-btn" title="Notifications">
+        <i class="bi bi-bell-fill" style="font-size:.85rem"></i>
+          <span class="notif-badge" {% if not unread_notifications %}style="display:none"{% endif %}>{{ unread_notifications }}</span>
+      </a>
+      <a href="{{ url_for('profile') }}" class="topbar-icon-btn" title="Profile" style="padding:4px !important; width:36px; height:36px;">
+        {% if current_user.profile_pic %}
+        <img src="{{ url_for('photo', name=current_user.profile_pic) }}" class="topbar-avatar-img"  alt="Profile photo">
+        {% else %}
+        <span class="topbar-avatar-img local-avatar"  aria-hidden="true">{{ current_user.full_name()[:1]|upper }}</span>
+
+        {% endif %}
+      </a>
+    </div>
+  </header>
+
+  <main class="content-area">
+    {% block content %}{% endblock %}
+  </main>
+</div>
+
+{% endif %}
+
+<script src="/static/vendor/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/static/vendor/chart.js/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

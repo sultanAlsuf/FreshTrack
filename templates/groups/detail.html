@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% block title %}{{ group.name }} — FreshTrack{% endblock %}
+{% block page_title %}{{ group.name }}{% endblock %}
+{% block content %}
+{% set cat_icons = {'Dairy':'🥛','Meat':'🥩','Vegetables':'🥦','Fruits':'🍎','Beverages':'🥤','Snacks':'🍪','Grains':'🌾','Frozen':'🧊','Condiments':'🫙','Bakery':'🍞','Seafood':'🐟','Eggs':'🥚'} %}
+
+<div class="page-header">
+  <div class="page-header-left">
+    <h4>{{ group.name }}</h4>
+    <p>{{ group.members|length }} member(s) · {{ products|length }} product(s)</p>
+  </div>
+  <div class="page-header-actions">
+    {% if group.created_by == current_user.id %}
+    <form method="POST" action="{{ url_for('delete_group', gid=group.id) }}"
+          onsubmit="return confirm('Delete this group?')">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="btn btn-outline-danger rounded-pill btn-sm">
+        <i class="bi bi-trash me-1"></i>Delete
+      </button>
+    </form>
+    {% else %}
+    <form method="POST" action="{{ url_for('leave_group', gid=group.id) }}"
+          onsubmit="return confirm('Leave this group?')">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="btn btn-outline-secondary rounded-pill btn-sm">
+        <i class="bi bi-box-arrow-left me-1"></i>Leave
+      </button>
+    </form>
+    {% endif %}
+    <a href="{{ url_for('groups') }}" class="btn btn-outline-secondary rounded-pill btn-sm">
+      <i class="bi bi-arrow-left me-1"></i>Back
+    </a>
+  </div>
+</div>
+
+<!-- Info Row -->
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-lg-4">
+    <div class="card-box">
+      <div style="font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--text3);margin-bottom:10px">Group Info</div>
+      {% if group.description %}
+      <p style="font-size:.8rem;color:var(--text2);margin-bottom:12px">{{ group.description }}</p>
+      {% endif %}
+      <div style="font-size:.66rem;color:var(--text3);margin-bottom:4px">Invite Code</div>
+      <div style="font-size:1.1rem;font-weight:900;letter-spacing:4px;color:var(--green);background:rgba(34,213,122,.08);border:1px solid rgba(34,213,122,.2);padding:8px 14px;border-radius:8px;margin-bottom:10px">{{ group.invite_code }}</div>
+      <div style="font-size:.7rem;color:var(--text3)">Created {{ group.created_at.strftime('%B %d, %Y') }}</div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-4">
+    <div class="card-box">
+      <div style="font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--text3);margin-bottom:10px">Members</div>
+      <div class="d-flex flex-column gap-2">
+        {% for m in group.members %}
+        <div class="d-flex align-items-center gap-9">
+        {% if m.user.profile_pic %}
+        <img src="{{ url_for('photo', name=m.user.profile_pic) }}" class="group-avatar"  alt="Profile photo">
+        {% else %}
+        <span class="group-avatar local-avatar"  aria-hidden="true">{{ m.user.full_name()[:1]|upper }}</span>
+
+        {% endif %}
+          <div style="flex:1;min-width:0;margin-left:9px">
+            <div style="font-size:.79rem;font-weight:600;color:var(--text)">{{ m.user.full_name() }}</div>
+
+          </div>
+          {% if m.role == 'admin' %}
+          <span class="status-badge status-good" style="font-size:.6rem">Admin</span>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-4">
+    <div class="card-box">
+      <div style="font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--text3);margin-bottom:10px">Quick Stats</div>
+      <div class="d-flex justify-content-around text-center">
+        <div><div style="font-size:1.5rem;font-weight:900;color:var(--blue)">{{ products|length }}</div><div style="font-size:.66rem;color:var(--text3)">Total</div></div>
+        <div><div style="font-size:1.5rem;font-weight:900;color:var(--red)">{{ counts['expired'] }}</div><div style="font-size:.66rem;color:var(--text3)">Expired</div></div>
+        <div><div style="font-size:1.5rem;font-weight:900;color:var(--yellow)">{{ counts['critical'] + counts['warning'] }}</div><div style="font-size:.66rem;color:var(--text3)">Expiring</div></div>
+        <div><div style="font-size:1.5rem;font-weight:900;color:var(--green)">{{ counts['soon'] + counts['good'] }}</div><div style="font-size:.66rem;color:var(--text3)">Over 7 days</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Products -->
+<div class="card-box">
+  <div class="cb-header">
+    <h6><i class="bi bi-basket3-fill me-2" style="color:var(--green)"></i>Group Products</h6>
+    <a href="{{ url_for('add_product') }}" class="btn btn-sm btn-success rounded-pill">
+      <i class="bi bi-plus-lg me-1"></i>Add Product
+    </a>
+  </div>
+  {% if products %}
+  <div class="row g-3 mt-0">
+    {% for p in products %}
+    <div class="col-sm-6 col-xl-4">
+      <div class="product-card status-border-{{ p.status() }}">
+        <div class="product-card-icon-top">{{ cat_icons.get(p.category,'🍽️') }}</div>
+        <div class="product-card-body">
+          <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+            <h6 class="mb-0 text-truncate fw-700" style="font-size:.86rem">{{ p.name }}</h6>
+            <span class="status-badge status-{{ p.status() }}" style="flex-shrink:0">{{ p.status_label() }}</span>
+          </div>
+          <div class="product-meta">
+            <span><i class="bi bi-tag-fill"></i>{{ p.category }}</span>
+            <span><i class="bi bi-person-fill"></i>{{ p.owner.first_name or p.owner.username }}</span>
+          </div>
+          <div class="expiry-info {% if p.days_until_expiry()<0 %}text-danger{% elif p.days_until_expiry()<=7 %}text-warning{% else %}text-muted{% endif %}">
+            <i class="bi bi-calendar-x me-1"></i>
+            {% if p.days_until_expiry()<0 %}Expired {{ p.days_until_expiry()|abs }}d ago
+            {% elif p.days_until_expiry()==0 %}Expires today!
+            {% else %}{{ p.days_until_expiry() }} days left{% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-state-icon">🛒</div>
+    <p class="text-muted mb-3" style="font-size:.8rem">No group products yet.</p>
+    <a href="{{ url_for('add_product') }}" class="btn btn-sm btn-success rounded-pill px-4">
+      <i class="bi bi-plus-lg me-1"></i>Add &amp; Assign to Group
+    </a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

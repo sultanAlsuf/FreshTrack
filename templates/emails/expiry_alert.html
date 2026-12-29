@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+body { font-family: 'Arial', sans-serif; background: #f8fafc; margin: 0; padding: 20px; color: #333; }
+.container { max-width: 600px; margin: 0 auto; background: white; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.1); }
+.header { background: linear-gradient(135deg, #16a34a, #22c55e); padding: 30px; text-align: center; }
+.header h1 { color: white; margin: 0; font-size: 24px; }
+.header p { color: rgba(255,255,255,0.85); margin: 8px 0 0; }
+.body { padding: 30px; }
+.greeting { font-size: 18px; font-weight: 600; margin-bottom: 10px; }
+.section-title { font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin: 25px 0 10px; }
+.section-title.expired { color: #dc2626; }
+.section-title.expiring { color: #d97706; }
+.product-item { display: flex; align-items: center; padding: 12px 15px; border-radius: 8px; margin-bottom: 8px; }
+.product-item.expired-item { background: #fef2f2; border-left: 4px solid #ef4444; }
+.product-item.expiring-item { background: #fffbeb; border-left: 4px solid #f59e0b; }
+.product-name { font-weight: 600; flex: 1; }
+.product-date { font-size: 13px; color: #666; }
+.badge { padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; margin-left: 10px; }
+.badge-red { background: #fee2e2; color: #dc2626; }
+.badge-orange { background: #fef3c7; color: #d97706; }
+.cta { text-align: center; margin: 30px 0; }
+.cta a { background: #22c55e; color: white; padding: 14px 40px; border-radius: 50px; text-decoration: none; font-weight: 600; font-size: 16px; }
+.footer { background: #f8fafc; padding: 20px 30px; text-align: center; color: #888; font-size: 13px; border-top: 1px solid #e5e7eb; }
+</style>
+</head>
+<body id="top">
+<div class="container">
+    <div class="header">
+        <h1>🍎 Food Expiry Alert</h1>
+        <p>Time to check your pantry!</p>
+    </div>
+    <div class="body">
+        <div class="greeting">Hello, {{ user.first_name or user.username }}! 👋</div>
+        <p>This is a friendly reminder that some of your food items need attention.</p>
+
+        {% if products_expired %}
+        <div class="section-title expired">❌ Already Expired ({{ products_expired|length }})</div>
+        {% for p in products_expired %}
+        <div class="product-item expired-item">
+            <span class="product-name">{{ p.name }}</span>
+            <span class="product-date">{{ p.expiry_date.strftime('%b %d, %Y') }}</span>
+            <span class="badge badge-red">Expired</span>
+        </div>
+        {% endfor %}
+        {% endif %}
+
+        {% if products_expiring %}
+        <div class="section-title expiring">⚠️ Expiring Soon ({{ products_expiring|length }})</div>
+        {% for p in products_expiring %}
+        <div class="product-item expiring-item">
+            <span class="product-name">{{ p.name }}</span>
+            <span class="product-date">{{ p.expiry_date.strftime('%b %d, %Y') }}</span>
+            <span class="badge badge-orange">{{ p.days_until_expiry() }} day(s)</span>
+        </div>
+        {% endfor %}
+        {% endif %}
+
+      <p>Open your local FreshTrack dashboard for details. Manage email reminders in your profile.</p>
+    </div>
+    <div class="footer">
+        <strong>FreshTrack</strong> — Smart Food Expiry Management<br>
+        This email was sent because you have email notifications enabled.
+    </div>
+</div>
+</body>
+</html>

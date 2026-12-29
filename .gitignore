@@ -1,0 +1,32 @@
+# Local settings and session data
+.env
+.env.*
+!.env.example
+instance/
+**/uploads/
+*.sqlite*
+*.db*
+*.log
+*.pem
+*.key
+*.zip
+*.bak
+*.sql.gz
+# Python and tooling
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+.ruff_cache/
+/dist/
+/build/
+*.egg-info/
+# Local editor and OS state
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

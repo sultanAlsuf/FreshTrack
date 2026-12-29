@@ -1,0 +1,262 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — FreshTrack{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block content %}
+
+<!-- Welcome header -->
+<div class="page-header">
+  <div class="page-header-left">
+    <h4>Hello, {{ current_user.first_name or current_user.username }} 👋</h4>
+    <p>{{ today.strftime('%A, %B %d, %Y') }} · Here's your inventory overview</p>
+  </div>
+  <div class="page-header-actions">
+    <a href="{{ url_for('add_product') }}" class="btn btn-success rounded-pill">
+      <i class="bi bi-plus-lg me-1"></i>Add Product
+    </a>
+  </div>
+</div>
+
+<!-- Stat Cards -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-xl-3">
+    <div class="stat-card blue">
+      <div class="stat-icon"><i class="bi bi-basket3-fill"></i></div>
+      <div>
+        <div class="stat-num">{{ total }}</div>
+        <div class="stat-label">Total Items</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="stat-card red">
+      <div class="stat-icon"><i class="bi bi-x-circle-fill"></i></div>
+      <div>
+        <div class="stat-num">{{ expired }}</div>
+        <div class="stat-label">Expired</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="stat-card orange">
+      <div class="stat-icon"><i class="bi bi-exclamation-triangle-fill"></i></div>
+      <div>
+        <div class="stat-num">{{ expiring_soon }}</div>
+        <div class="stat-label">Due within 7 days</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="stat-card green">
+      <div class="stat-icon"><i class="bi bi-check-circle-fill"></i></div>
+      <div>
+        <div class="stat-num">{{ good }}</div>
+        <div class="stat-label">Over 7 days</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Main row -->
+<div class="row g-4 mb-4">
+
+  <!-- Upcoming Expirations -->
+  <div class="col-lg-7">
+    <div class="card-box h-100">
+      <div class="cb-header">
+        <h6><i class="bi bi-clock-history me-2" style="color:var(--orange)"></i>Upcoming Expirations</h6>
+        <a href="{{ url_for('products') }}" class="btn btn-sm btn-outline-success rounded-pill">View All</a>
+      </div>
+      {% if recent %}
+      <div class="product-list">
+        {% set cat_icons = {'Dairy':'🥛','Meat':'🥩','Vegetables':'🥦','Fruits':'🍎','Beverages':'🥤','Snacks':'🍪','Grains':'🌾','Frozen':'🧊','Condiments':'🫙','Bakery':'🍞','Seafood':'🐟','Eggs':'🥚'} %}
+        {% for p in recent %}
+        <a href="{{ url_for('product_detail', pid=p.id) }}" class="product-row">
+          <div class="pr-icon">{{ cat_icons.get(p.category,'🍽️') }}</div>
+          <div class="pr-info">
+            <div class="pr-name">{{ p.name }}</div>
+            <div class="pr-meta">{{ p.category }} · {{ p.location }}</div>
+          </div>
+          <div class="pr-badge">
+            <span class="status-badge status-{{ p.status() }}">
+              {% if p.days_until_expiry() < 0 %}{{ p.days_until_expiry()|abs }}d ago
+              {% elif p.days_until_expiry() == 0 %}Today!
+              {% else %}{{ p.days_until_expiry() }}d left{% endif %}
+            </span>
+          </div>
+        </a>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="empty-state">
+        <div class="empty-state-icon">🛒</div>
+        <p class="text-muted mb-3 fw-500" style="font-size:.83rem">No products yet. Start tracking!</p>
+        <a href="{{ url_for('add_product') }}" class="btn btn-success btn-sm rounded-pill px-4">
+          <i class="bi bi-plus-lg me-1"></i>Add Product
+        </a>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Charts column -->
+  <div class="col-lg-5">
+    <div class="card-box mb-3">
+      <div class="cb-header"><h6><i class="bi bi-pie-chart-fill me-2" style="color:var(--purple)"></i>Status Overview</h6></div>
+      <div class="chart-wrap" style="height:190px">
+        <canvas id="statusChart"></canvas>
+      </div>
+    </div>
+    <div class="card-box">
+      <div class="cb-header"><h6><i class="bi bi-bar-chart-fill me-2" style="color:var(--blue)"></i>By Location</h6></div>
+      <div class="chart-wrap" style="height:130px">
+        <canvas id="locationChart"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Bottom row -->
+<div class="row g-4">
+
+  <!-- Recent Alerts -->
+  <div class="col-lg-6">
+    <div class="card-box">
+      <div class="cb-header">
+        <h6><i class="bi bi-bell-fill me-2" style="color:var(--yellow)"></i>Recent Alerts</h6>
+        <a href="{{ url_for('notifications') }}" class="btn btn-sm btn-outline-success rounded-pill">See All</a>
+      </div>
+      {% if recent_notifs %}
+      <div class="notif-list">
+        {% for n in recent_notifs %}
+        <div class="notif-row {% if not n.is_read %}unread{% endif %}">
+          <div class="notif-icon notif-{{ n.type }}">
+            <i class="bi bi-{% if n.type=='expired' %}x-circle-fill{% elif n.type=='expiring_soon' %}exclamation-triangle-fill{% else %}bell-fill{% endif %}"></i>
+          </div>
+          <div style="flex:1;min-width:0">
+            <div class="notif-title">{{ n.title }}</div>
+            <div class="notif-time">{{ n.created_at.strftime('%b %d · %H:%M') }}</div>
+          </div>
+          {% if not n.is_read %}
+          <div style="width:6px;height:6px;border-radius:50%;background:var(--green);flex-shrink:0;box-shadow:0 0 6px var(--green)"></div>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="empty-state py-2">
+        <div class="empty-state-icon" style="font-size:2.2rem">🔔</div>
+        <p class="text-muted mb-0" style="font-size:.78rem">No alerts yet — you're all clear!</p>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Categories + Groups -->
+  <div class="col-lg-6">
+    {% if cat_data %}
+    <div class="card-box {% if groups %}mb-3{% endif %}">
+      <div class="cb-header"><h6><i class="bi bi-tags-fill me-2" style="color:var(--green)"></i>By Category</h6></div>
+      {% set total_cat = namespace(val=0) %}
+      {% for cat, cnt in cat_data %}{% set total_cat.val = total_cat.val + cnt %}{% endfor %}
+      {% for cat, cnt in cat_data %}
+      <div class="cat-progress-item">
+        <div class="cat-row">
+          <span class="fw-500">{{ cat }}</span>
+          <span class="text-muted">{{ cnt }}</span>
+        </div>
+        <div class="progress">
+          <div class="progress-bar bg-success" style="width:{{ ((cnt / total_cat.val) * 100)|int }}%"></div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if groups %}
+    <div class="card-box">
+      <div class="cb-header">
+        <h6><i class="bi bi-people-fill me-2" style="color:var(--blue)"></i>My Groups</h6>
+        <a href="{{ url_for('groups') }}" class="btn btn-sm btn-outline-success rounded-pill">Manage</a>
+      </div>
+      {% for g in groups %}
+      <a href="{{ url_for('group_detail', gid=g.id) }}" class="group-row">
+        <div class="gr-avatar">{{ g.name[0].upper() }}</div>
+        <div class="gr-info">
+          <div class="gr-name">{{ g.name }}</div>
+          <div class="gr-meta">{{ g.members|length }} member(s) · {{ g.products|length }} item(s)</div>
+        </div>
+        <i class="bi bi-chevron-right text-muted" style="font-size:.7rem"></i>
+      </a>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if not cat_data and not groups %}
+    <div class="card-box">
+      <div class="empty-state py-2">
+        <div class="empty-state-icon">📊</div>
+        <p class="text-muted mb-0" style="font-size:.8rem">Add products to see charts here.</p>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+{% endblock %}
+{% block extra_js %}
+<script>
+const chartDefaults = {
+  color: '#7c8ca1',
+  borderColor: 'rgba(15,23,42,.08)',
+};
+Chart.defaults.color = '#7c8ca1';
+Chart.defaults.borderColor = 'rgba(15,23,42,.08)';
+
+// Status doughnut
+new Chart(document.getElementById('statusChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Over 7 days','Expiring Soon','Expired'],
+    datasets: [{
+      data: [{{ good }}, {{ expiring_soon }}, {{ expired }}],
+      backgroundColor: ['rgba(34,213,122,.8)','rgba(251,191,36,.8)','rgba(248,113,113,.8)'],
+      borderColor: ['rgba(34,213,122,.3)','rgba(251,191,36,.3)','rgba(248,113,113,.3)'],
+      borderWidth: 1, hoverOffset: 8
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false, cutout: '70%',
+    plugins: {
+      legend: {
+        position: 'bottom',
+        labels: { padding: 14, font: { size: 11 }, usePointStyle: true, pointStyleWidth: 8 }
+      }
+    }
+  }
+});
+
+// Location bar
+const locLabels = {{ location_data|map(attribute=0)|list|tojson }};
+const locData = {{ location_data|map(attribute=1)|list|tojson }};
+new Chart(document.getElementById('locationChart'), {
+  type: 'bar',
+  data: {
+    labels: locLabels,
+    datasets: [{
+      data: locData,
+      backgroundColor: 'rgba(56,189,248,.7)',
+      borderColor: 'rgba(56,189,248,.3)',
+      borderRadius: 6, borderSkipped: false, borderWidth: 1
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      y: { beginAtZero: true, grid: { color: 'rgba(15,23,42,.06)' }, ticks: { font: { size: 10 } } },
+      x: { grid: { display: false }, ticks: { font: { size: 10 } } }
+    }
+  }
+});
+</script>
+{% endblock %}

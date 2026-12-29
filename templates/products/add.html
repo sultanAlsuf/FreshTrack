@@ -1,0 +1,202 @@
+{% extends "base.html" %}
+{% block title %}Add Product — FreshTrack{% endblock %}
+{% block page_title %}Add Product{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <div class="page-header-left">
+    <h4>Add New Product</h4>
+    <p>Track a new food item in your inventory.</p>
+  </div>
+  <div class="page-header-actions">
+    <a href="{{ url_for('products') }}" class="btn btn-outline-secondary rounded-pill">
+      <i class="bi bi-arrow-left me-1"></i>Back
+    </a>
+  </div>
+</div>
+
+<form method="POST" action="{{ url_for('add_product') }}" enctype="multipart/form-data">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="row g-4">
+
+    <!-- Left -->
+    <div class="col-lg-8">
+
+      <div class="card-box mb-4">
+        <div class="cb-header">
+          <h6><i class="bi bi-info-circle-fill me-2" style="color:var(--green)"></i>Basic Information</h6>
+        </div>
+        <div class="row g-3">
+          <div class="col-md-8">
+            <label class="form-label">Product Name <span class="text-danger">*</span></label>
+            <input type="text" name="name" class="form-control" placeholder="e.g., Whole Milk, Cheddar Cheese" required autofocus>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Brand</label>
+            <input type="text" name="brand" class="form-control" placeholder="e.g., Nestle">
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label">Category <span class="text-danger">*</span></label>
+            <select name="category" class="form-select" required>
+              <option value="">Select category…</option>
+              {% for cat, emoji in [('Dairy','🥛'),('Meat','🥩'),('Seafood','🐟'),('Vegetables','🥦'),('Fruits','🍎'),('Grains','🌾'),('Bakery','🍞'),('Frozen','🧊'),('Beverages','🥤'),('Snacks','🍪'),('Condiments','🫙'),('Eggs','🥚'),('Other','📦')] %}
+              <option value="{{ cat }}">{{ emoji }} {{ cat }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label">Storage Location <span class="text-danger">*</span></label>
+            <select name="location" class="form-select" required>
+              <option value="">Select location…</option>
+              {% for loc, emoji in [('Fridge','❄️'),('Freezer','🧊'),('Pantry','🗄️'),('Cupboard','🚪'),('Counter','🍽️'),('Bag','🎒'),('Other','📦')] %}
+              <option value="{{ loc }}">{{ emoji }} {{ loc }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-box mb-4">
+        <div class="cb-header">
+          <h6><i class="bi bi-calendar-date-fill me-2" style="color:var(--blue)"></i>Quantity &amp; Dates</h6>
+        </div>
+        <div class="row g-3">
+          <div class="col-6 col-md-3">
+            <label class="form-label">Quantity</label>
+            <input type="number" name="quantity" class="form-control" value="1" min="0.1" step="0.1">
+          </div>
+          <div class="col-6 col-md-3">
+            <label class="form-label">Unit</label>
+            <select name="unit" class="form-select">
+              {% for u in ['pcs','kg','g','L','ml','lb','oz','pack','box','bottle','can','bag'] %}
+              <option value="{{ u }}">{{ u }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-sm-6 col-md-3">
+            <label class="form-label">Purchase Date</label>
+            <input type="date" name="purchase_date" class="form-control">
+          </div>
+          <div class="col-sm-6 col-md-3">
+            <label class="form-label">Price <span class="text-muted text-xs">(optional)</span></label>
+            <input type="number" name="price" class="form-control" placeholder="0.00" step="0.01" min="0">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Expiry Date <span class="text-danger">*</span></label>
+            <input type="date" name="expiry_date" class="form-control" id="expiryInput" required>
+            <div id="expiryHint" class="form-text mt-1"></div>
+          </div>
+          {% if groups %}
+          <div class="col-md-6">
+            <label class="form-label">Add to Group</label>
+            <select name="group_id" class="form-select">
+              <option value="">Personal only</option>
+              {% for g in groups %}
+              <option value="{{ g.id }}">{{ g.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="card-box mb-4">
+        <div class="cb-header">
+          <h6><i class="bi bi-card-text me-2" style="color:var(--purple)"></i>Additional Details</h6>
+        </div>
+        <div class="row g-3">
+          <div class="col-12">
+            <label class="form-label">Notes</label>
+            <textarea name="notes" class="form-control" rows="3" placeholder="Any notes about this product…"></textarea>
+          </div>
+          <div class="col-12">
+            <label class="form-label">Product Image</label>
+            <div class="upload-area" id="uploadArea" role="button">
+              <input type="file" name="image" id="imgInput" accept="image/*" class="d-none">
+              <div id="uploadPlaceholder">
+                <i class="bi bi-cloud-upload-fill fs-2" style="color:var(--text3)"></i>
+                <p class="mb-1 mt-2" style="color:var(--text3);font-size:.83rem">Click or drag &amp; drop to upload</p>
+                <span class="text-xs" style="color:var(--text3)">PNG, JPG, WEBP · max 5 MB</span>
+              </div>
+              <img id="imgPreview" src="" class="d-none img-fluid rounded" style="max-height:160px">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="d-flex gap-3 flex-wrap">
+        <button type="submit" class="btn btn-success rounded-pill px-5 fw-600">
+          <i class="bi bi-plus-circle me-2"></i>Add Product
+        </button>
+        <a href="{{ url_for('products') }}" class="btn btn-outline-secondary rounded-pill px-4">Cancel</a>
+      </div>
+    </div>
+
+    <!-- Right sidebar -->
+    <div class="col-lg-4">
+      <div class="card-box" style="position:sticky;top:80px">
+        <div class="cb-header">
+          <h6><i class="bi bi-lightning-fill me-2" style="color:var(--yellow)"></i>Expiry Preview</h6>
+        </div>
+        <div id="expiryVisual" class="text-center py-3">
+          <div style="font-size:2.8rem">📅</div>
+          <p class="text-muted mt-2 mb-0" style="font-size:.78rem">Set an expiry date to see<br>the countdown here.</p>
+        </div>
+        <hr>
+        <div class="fw-600 mb-2 text-sm" style="color:var(--text2)">Quick Tips</div>
+        <div class="tip-list">
+          <div class="tip-item"><i class="bi bi-lightbulb-fill" style="color:var(--yellow)"></i><span>Set the date a day early for extra buffer time.</span></div>
+          <div class="tip-item"><i class="bi bi-people-fill" style="color:var(--blue)"></i><span>Use groups to share items with family members.</span></div>
+          <div class="tip-item"><i class="bi bi-camera-fill" style="color:var(--purple)"></i><span>Add a photo to identify items at a glance.</span></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</form>
+
+{% endblock %}
+{% block extra_js %}
+<script>
+document.getElementById('expiryInput').addEventListener('change', function () {
+  const today = new Date(); today.setHours(0,0,0,0);
+  if (!this.value) return;
+  const expiry = new Date(this.value + 'T00:00:00');
+  const diff = Math.round((expiry - today) / 86400000);
+  const el = document.getElementById('expiryVisual');
+  const hint = document.getElementById('expiryHint');
+  let icon, color, msg;
+  if (diff < 0)        { icon='❌'; color='var(--red)';    msg=`Expired ${Math.abs(diff)} days ago`; }
+  else if (diff === 0) { icon='⚠️'; color='var(--red)';    msg='Expires today!'; }
+  else if (diff <= 3)  { icon='🔴'; color='var(--orange)'; msg=`Critical: ${diff} day(s) left`; }
+  else if (diff <= 7)  { icon='🟡'; color='var(--yellow)'; msg=`Warning: ${diff} days left`; }
+  else if (diff <= 30) { icon='🔵'; color='var(--blue)';   msg=`${diff} days left`; }
+  else                 { icon='✅'; color='var(--green)';  msg=`Good: ${diff} days until expiry`; }
+  el.innerHTML = `<div style="font-size:2.6rem">${icon}</div>
+    <div style="font-size:2.2rem;font-weight:900;color:${color};margin:6px 0;letter-spacing:-1px">${Math.abs(diff)}</div>
+    <div style="font-size:.74rem;color:var(--text3)">${diff>=0?'days remaining':'days overdue'}</div>`;
+  hint.innerHTML = `<span style="color:${color};font-size:.72rem">${icon} ${msg}</span>`;
+});
+
+const uploadArea = document.getElementById('uploadArea');
+const imgInput   = document.getElementById('imgInput');
+uploadArea.addEventListener('click', () => imgInput.click());
+uploadArea.addEventListener('dragover',  e => { e.preventDefault(); uploadArea.classList.add('drag-over'); });
+uploadArea.addEventListener('dragleave', () => uploadArea.classList.remove('drag-over'));
+uploadArea.addEventListener('drop', e => {
+  e.preventDefault(); uploadArea.classList.remove('drag-over');
+  if (e.dataTransfer.files[0]) { const dt = new DataTransfer(); dt.items.add(e.dataTransfer.files[0]); imgInput.files = dt.files; previewImg(imgInput); }
+});
+imgInput.addEventListener('change', function () { previewImg(this); });
+function previewImg(input) {
+  if (!input.files[0]) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    document.getElementById('uploadPlaceholder').classList.add('d-none');
+    const img = document.getElementById('imgPreview');
+    img.src = e.target.result; img.classList.remove('d-none');
+  };
+  reader.readAsDataURL(input.files[0]);
+}
+</script>
+{% endblock %}

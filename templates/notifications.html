@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Notifications — FreshTrack{% endblock %}
+{% block page_title %}Notifications{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <div class="page-header-left">
+    <h4>Notifications</h4>
+    <p>{{ notifications|length }} total · {{ notifications|selectattr('is_read','eq',False)|list|length }} unread</p>
+  </div>
+  {% if unread_notifications %}
+  <form method="POST" action="{{ url_for('read_all') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="btn btn-outline-secondary btn-sm rounded-pill">Mark all as read</button>
+  </form>
+  {% endif %}
+</div>
+
+{% if notifications %}
+{% set unread = notifications|selectattr('is_read','eq',False)|list %}
+{% set read   = notifications|selectattr('is_read','eq',True)|list %}
+
+{% if unread %}
+<div class="d-flex align-items-center gap-2 mb-3" style="font-size:.76rem;font-weight:700;color:var(--green)">
+  <span style="width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 6px var(--green);display:inline-block"></span>
+  UNREAD ({{ unread|length }})
+</div>
+{% for n in unread %}
+<div class="notif-card-full">
+  <div class="ncf-icon notif-{{ n.type }}">
+    <i class="bi bi-{% if n.type=='expired' %}x-circle-fill{% elif n.type=='expiring_soon' %}exclamation-triangle-fill{% elif n.type=='group_update' %}people-fill{% else %}bell-fill{% endif %}"></i>
+  </div>
+  <div class="ncf-body">
+    <div class="ncf-title">{{ n.title }}</div>
+    <div class="ncf-message">{{ n.message }}</div>
+    <div class="ncf-time"><i class="bi bi-clock me-1"></i>{{ n.created_at.strftime('%B %d, %Y at %H:%M') }}</div>
+  </div>
+  <div class="ncf-actions">
+    {% if targets[n.id] %}
+    <a href="{{ targets[n.id] }}" class="btn btn-sm btn-outline-success rounded-pill">
+      <i class="bi bi-eye me-1"></i>View
+    </a>
+    {% endif %}
+    <span class="notif-type-badge notif-type-{{ n.type }}">{{ n.type.replace('_',' ').title() }}</span>
+  </div>
+</div>
+{% endfor %}
+{% endif %}
+
+{% if read %}
+<div class="d-flex align-items-center gap-2 mb-3 mt-4" style="font-size:.72rem;font-weight:700;color:var(--text3)">
+  <i class="bi bi-check-circle-fill"></i>
+  READ ({{ read|length }})
+</div>
+{% for n in read %}
+<div class="notif-card-full" style="opacity:.55">
+  <div class="ncf-icon notif-{{ n.type }}">
+    <i class="bi bi-{% if n.type=='expired' %}x-circle-fill{% elif n.type=='expiring_soon' %}exclamation-triangle-fill{% elif n.type=='group_update' %}people-fill{% else %}bell-fill{% endif %}"></i>
+  </div>
+  <div class="ncf-body">
+    <div class="ncf-title">{{ n.title }}</div>
+    <div class="ncf-message">{{ n.message }}</div>
+    <div class="ncf-time"><i class="bi bi-clock me-1"></i>{{ n.created_at.strftime('%B %d, %Y at %H:%M') }}</div>
+  </div>
+  <div class="ncf-actions">
+    {% if targets[n.id] %}
+    <a href="{{ targets[n.id] }}" class="btn btn-sm btn-outline-secondary rounded-pill btn-sm">
+      <i class="bi bi-eye me-1"></i>View
+    </a>
+    {% endif %}
+    <span class="notif-type-badge">{{ n.type.replace('_',' ').title() }}</span>
+  </div>
+</div>
+{% endfor %}
+{% endif %}
+
+{% else %}
+<div class="empty-page">
+  <div class="ep-icon">🔔</div>
+  <h5 class="fw-700 mb-2">All caught up!</h5>
+  <p class="text-muted mb-4" style="font-size:.83rem">No notifications yet. We'll alert you when products are about to expire.</p>
+  <a href="{{ url_for('products') }}" class="btn btn-success rounded-pill px-4">
+    <i class="bi bi-basket3 me-2"></i>View Products
+  </a>
+</div>
+{% endif %}
+{% endblock %}

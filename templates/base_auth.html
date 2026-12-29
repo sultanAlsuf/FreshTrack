@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}FreshTrack{% endblock %}</title>
+  <link rel="stylesheet" href="/static/vendor/bootstrap/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="/static/vendor/bootstrap-icons/font/bootstrap-icons.min.css">
+
+  <style>
+    :root {
+      --g: #16a34a;
+      --gd: #15803d;
+      --bg: #f7fbff;
+      --bg2: #eef4fa;
+      --bg3: #ffffff;
+      --t: #112033;
+      --t2: #4b5d70;
+      --t3: #8191a6;
+      --bor: rgba(15, 23, 42, 0.08);
+      --bor2: rgba(15, 23, 42, 0.14);
+      --sur: rgba(255,255,255,.76);
+      --sur2: rgba(255,255,255,.92);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(22,163,74,.08), transparent 30%),
+        radial-gradient(circle at bottom right, rgba(14,165,233,.08), transparent 30%),
+        linear-gradient(180deg, #fcfdff 0%, #f5f8fc 100%);
+      color: var(--t);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(148,163,184,.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148,163,184,.05) 1px, transparent 1px);
+      background-size: 68px 68px;
+      mask-image: radial-gradient(circle at center, black 35%, transparent 82%);
+    }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(15,23,42,.16); border-radius: 10px; }
+
+    .flash-area {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 9999;
+      min-width: 300px;
+      max-width: 420px;
+    }
+    .flash-area .alert {
+      background: rgba(255,255,255,.96);
+      border: 1px solid var(--bor2);
+      color: var(--t);
+      border-radius: 12px;
+      backdrop-filter: blur(16px);
+      animation: slideIn .3s ease;
+      box-shadow: 0 16px 34px rgba(15,23,42,.08);
+      font-size: .82rem;
+    }
+    .flash-area .alert-success { border-color: rgba(22,163,74,.22); }
+    .flash-area .alert-danger { border-color: rgba(239,68,68,.22); }
+    .flash-area .btn-close { opacity: .55; }
+    @keyframes slideIn { from{transform:translateX(24px);opacity:0} to{transform:translateX(0);opacity:1} }
+  </style>
+</head>
+<body id="top">
+<div style="position:relative;z-index:1">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  <div class="flash-area">
+    {% for cat, msg in messages %}
+    <div class="alert alert-{{ cat }} alert-dismissible fade show">
+      <i class="bi bi-{% if cat=='success' %}check-circle-fill{% elif cat=='danger' %}exclamation-circle-fill{% else %}info-circle-fill{% endif %} me-2"></i>
+      {{ msg }}
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</div>
+<script src="/static/vendor/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

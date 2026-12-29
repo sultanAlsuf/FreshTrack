@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FreshTrack — Smart Food Expiry Management</title>
+  <link rel="stylesheet" href="/static/vendor/bootstrap/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="/static/vendor/bootstrap-icons/font/bootstrap-icons.min.css">
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/landing.css') }}">
+</head>
+<body id="top">
+
+<!-- ═════ NAVBAR ═════ -->
+<nav class="navbar navbar-expand-lg landing-nav" id="mainNav">
+  <div class="container">
+    <a class="navbar-brand" href="#top">
+      <div class="nav-brand-icon"><i class="bi bi-box-seam-fill text-white"></i></div>
+      FreshTrack
+    </a>
+    <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navContent">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navContent">
+      <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">
+        <li class="nav-item"><a class="nav-link" href="#features">Features</a></li>
+        <li class="nav-item"><a class="nav-link" href="#how-it-works">How It Works</a></li>
+
+        <li class="nav-item ms-lg-2">
+          <a href="{{ url_for('login') }}" class="btn-hero btn-hero-ghost" style="padding:8px 20px;font-size:.84rem">Sign In</a>
+        </li>
+        <li class="nav-item">
+          <a href="{{ url_for('register') }}" class="btn-hero btn-hero-primary" style="padding:8px 20px;font-size:.84rem">
+            Get Started <i class="bi bi-arrow-right ms-1"></i>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- ═════ HERO ═════ -->
+<section class="hero-section" id="hero">
+  <div class="hero-orb hero-orb-1"></div>
+  <div class="hero-orb hero-orb-2"></div>
+  <div class="hero-orb hero-orb-3"></div>
+
+  <div class="container py-5" style="position:relative;z-index:1">
+    <div class="row align-items-center g-5">
+
+      <!-- Text -->
+      <div class="col-lg-6">
+        <div class="hero-eyebrow">
+          <span style="width:6px;height:6px;border-radius:50%;background:#22d57a;animation:pulse 2s infinite"></span>
+            Shared food inventory
+        </div>
+        <h1 class="hero-title">
+            See what to<br><span class="line2">use first.</span>
+        </h1>
+        <p class="hero-desc">
+            Track expiry dates, share groceries with your household and turn ingredients you already have into recipe ideas.
+        </p>
+        <div class="hero-cta">
+          <a href="{{ url_for('register') }}" class="btn-hero btn-hero-primary">
+            <i class="bi bi-rocket-takeoff-fill"></i>Create account
+          </a>
+          <a href="#features" class="btn-hero btn-hero-ghost">
+            <i class="bi bi-play-circle"></i>See Features
+          </a>
+        </div>
+
+      </div>
+
+      <!-- App Preview -->
+      <div class="col-lg-6 d-none d-lg-block">
+        <div class="hero-visual">
+          <div class="app-window">
+            <div class="aw-titlebar">
+              <div class="aw-dot r"></div><div class="aw-dot y"></div><div class="aw-dot g"></div>
+              <span class="aw-title">FreshTrack — Sample dashboard</span>
+            </div>
+            <div class="aw-body">
+              <div class="aw-stats">
+                <div class="aws bl"><div class="aws-num">24</div><div class="aws-label">Total Items</div></div>
+                <div class="aws re"><div class="aws-num">3</div><div class="aws-label">Expired</div></div>
+                <div class="aws or"><div class="aws-num">5</div><div class="aws-label">Expiring Soon</div></div>
+                <div class="aws gr"><div class="aws-num">16</div><div class="aws-label">Good</div></div>
+              </div>
+              <div class="aw-items">
+                <div class="awi"><span class="awi-emoji">🥛</span><span class="awi-name">Whole Milk</span><span class="awi-b warn">2 days</span></div>
+                <div class="awi"><span class="awi-emoji">🧀</span><span class="awi-name">Cheddar Cheese</span><span class="awi-b bad">Expired</span></div>
+                <div class="awi"><span class="awi-emoji">🍎</span><span class="awi-name">Apples (6 pcs)</span><span class="awi-b ok">12 days</span></div>
+                <div class="awi"><span class="awi-emoji">🥚</span><span class="awi-name">Eggs (12 pcs)</span><span class="awi-b ok">18 days</span></div>
+              </div>
+            </div>
+          </div>
+          <!-- Floating badges -->
+          <div class="float-pill fp1">
+            <div class="pill-dot" style="background:#fbbf24"></div>
+            <i class="bi bi-bell-fill" style="color:#fbbf24;font-size:.8rem"></i>
+            Milk expires in <strong class="ms-1">2 days!</strong>
+          </div>
+          <div class="float-pill fp2">
+            <div class="pill-dot" style="background:#22d57a"></div>
+            <i class="bi bi-stars" style="color:#22d57a;font-size:.8rem"></i>
+            Two recipe ideas
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═════ FEATURES ═════ -->
+<section class="features-section" id="features">
+  <div class="container">
+    <div class="text-center mb-5 reveal">
+      <div class="section-label">Features</div>
+      <h2 class="section-title">Everything You Need<br>to Fight Food Waste</h2>
+      <p class="section-lead mx-auto">From your first grocery entry to a shared shopping shelf.</p>
+    </div>
+    <div class="row g-4">
+      <div class="col-sm-6 col-lg-4 reveal reveal-delay-1">
+        <div class="feat-card fc-g">
+          <div class="feat-icon-wrap"><i class="bi bi-calendar-check-fill"></i></div>
+          <h5>Expiry Tracking</h5>
+          <p>Color-coded labels show how close each item is to its expiry date.</p>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-4 reveal reveal-delay-2">
+        <div class="feat-card fc-o">
+          <div class="feat-icon-wrap"><i class="bi bi-bell-fill"></i></div>
+          <h5>Smart Alerts</h5>
+          <p>See alerts for expired items and food due in the next seven days. Email is optional.</p>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-4 reveal reveal-delay-3">
+        <div class="feat-card fc-p">
+          <div class="feat-icon-wrap"><i class="bi bi-stars"></i></div>
+          <h5>Recipe Ideas</h5>
+          <p>Pick up to seven ingredients. FreshTrack uses local cooking templates to suggest two recipes.</p>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-4 reveal reveal-delay-1">
+        <div class="feat-card fc-b">
+          <div class="feat-icon-wrap"><i class="bi bi-people-fill"></i></div>
+          <h5>Family Groups</h5>
+          <p>Join by invite code and see shared groceries ordered by expiry. Each person manages their own items.</p>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-4 reveal reveal-delay-2">
+        <div class="feat-card fc-c">
+          <div class="feat-icon-wrap"><i class="bi bi-grid-fill"></i></div>
+          <h5>Smart Dashboard</h5>
+          <p>Visual charts break down your inventory by category, location, and status — so you always know what's going on.</p>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-4 reveal reveal-delay-3">
+        <div class="feat-card fc-r">
+          <div class="feat-icon-wrap"><i class="bi bi-funnel-fill"></i></div>
+          <h5>Search &amp; Filter</h5>
+          <p>Instantly find any product by name, category, or storage location. Filter by expiry status in one click.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═════ HOW IT WORKS ═════ -->
+<section class="how-section" id="how-it-works">
+  <div class="container">
+    <div class="text-center mb-5 reveal">
+      <div class="section-label">Process</div>
+        <h2 class="section-title">From shelf to table</h2>
+    </div>
+    <div class="row g-5 align-items-center">
+      <div class="col-lg-7">
+        <div class="d-flex flex-column gap-3">
+          <div class="step-card reveal reveal-delay-1">
+            <div class="step-num">1</div>
+            <div>
+              <h5>Create Your Account</h5>
+                <p>Set up a local profile and choose how you want to receive alerts.</p>
+            </div>
+          </div>
+          <div class="step-card reveal reveal-delay-2">
+            <div class="step-num">2</div>
+            <div>
+              <h5>Add Your Food Items</h5>
+              <p>Enter products with names, quantities, categories, storage locations, and expiry dates. Add a photo for quick recognition.</p>
+            </div>
+          </div>
+          <div class="step-card reveal reveal-delay-3">
+            <div class="step-num">3</div>
+            <div>
+              <h5>Receive Timely Alerts</h5>
+                <p>FreshTrack checks dates at startup and every 12 hours while the app is running.</p>
+            </div>
+          </div>
+          <div class="step-card reveal reveal-delay-4">
+            <div class="step-num">4</div>
+            <div>
+                <h5>Explore Recipe Ideas</h5>
+                <p>Choose ingredients from your inventory to fill two recipe templates.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-5 d-none d-lg-flex justify-content-center reveal">
+        <div class="how-visual-wrap">
+          <div class="how-ring">
+            <div class="how-ring-inner">
+              <div style="font-size:1.8rem">♻️</div>
+            <div class="how-ring-num">7</div><div class="how-ring-label">Day alert window</div>
+            </div>
+          </div>
+          <div class="how-mini-grid">
+            <div class="how-mini-card"><i class="bi bi-envelope-check-fill text-success"></i>Email Alerts</div>
+            <div class="how-mini-card"><i class="bi bi-bell-fill text-warning"></i>Web Alerts</div>
+            <div class="how-mini-card"><i class="bi bi-stars" style="color:var(--p)"></i>Recipe Ideas</div>
+            <div class="how-mini-card"><i class="bi bi-people-fill" style="color:var(--b)"></i>Group Sync</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<section class="cta-section" id="cta">
+  <div class="container">
+    <div class="cta-inner reveal">
+      <h2>What’s in your fridge?</h2>
+      <p>Start with one item and its expiry date.</p>
+      <a href="{{ url_for('register') }}" class="btn-hero btn-hero-primary" style="padding:14px 36px;font-size:.95rem">
+        <i class="bi bi-rocket-takeoff-fill"></i>Get started
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ═════ FOOTER ═════ -->
+<footer class="landing-footer">
+  <div class="container">
+    <div class="row align-items-center">
+      <div class="col-md-6 mb-3 mb-md-0">
+        <div class="footer-brand mb-1">
+          <div class="footer-brand-icon"><i class="bi bi-box-seam-fill text-white" style="font-size:.72rem"></i></div>
+          FreshTrack
+        </div>
+        <p style="font-size:.78rem;color:var(--t3);margin:0">Smart food expiry management for modern households.</p>
+      </div>
+      <div class="col-md-6 text-md-end">
+        <p style="font-size:.78rem;color:var(--t3);margin:0">FreshTrack · Local edition</p>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="/static/vendor/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<style>
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.6;transform:scale(1.3)} }
+</style>
+<script>
+// Sticky nav
+window.addEventListener('scroll', () => {
+  document.getElementById('mainNav').classList.toggle('scrolled', window.scrollY > 40);
+});
+
+// Smooth scroll
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    const t = document.querySelector(a.getAttribute('href'));
+    if (t) { e.preventDefault(); t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  });
+});
+
+// Scroll reveal
+const reveals = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); } });
+}, { threshold: 0.12 });
+reveals.forEach(el => observer.observe(el));
+</script>
+</body>
+</html>

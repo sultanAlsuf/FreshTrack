@@ -1,0 +1,191 @@
+{% extends "base_auth.html" %}
+{% block title %}Create Account — FreshTrack{% endblock %}
+{% block content %}
+<style>
+  .auth-shell {
+    min-height: 100vh; display: grid; grid-template-columns: 1fr 1fr;
+  }
+  @media(max-width:900px) { .auth-shell { grid-template-columns: 1fr; } }
+
+  .auth-panel-left {
+    background: linear-gradient(160deg, rgba(14,165,233,.1) 0%, rgba(22,163,74,.08) 50%, rgba(139,92,246,.06) 100%);
+    border-right: 1px solid var(--bor);
+    display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
+    padding: 60px 56px; position: relative; overflow: hidden;
+  }
+  .auth-panel-left::before {
+    content: ''; position: absolute; top: -80px; right: -60px;
+    width: 300px; height: 300px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(56,189,248,.1), transparent 70%);
+  }
+  @media(max-width:900px) { .auth-panel-left { display: none; } }
+
+  .apl-logo { display: flex; align-items: center; gap: 11px; margin-bottom: 40px; }
+  .apl-logo-icon { width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,var(--g),var(--gd));display:flex;align-items:center;justify-content:center;font-size:1rem;box-shadow:0 0 20px rgba(34,213,122,.4); }
+  .apl-logo span { font-size:1.3rem;font-weight:800;color:var(--t); }
+  .apl-title { font-size:2rem;font-weight:900;color:var(--t);line-height:1.2;margin-bottom:14px;letter-spacing:-.4px; }
+  .apl-desc  { font-size:.88rem;color:var(--t2);line-height:1.7;margin-bottom:32px;max-width:360px; }
+  .apl-feature { display:flex;align-items:center;gap:10px;margin-bottom:11px;font-size:.83rem;color:var(--t2); }
+  .apl-feature-dot { width:20px;height:20px;border-radius:6px;flex-shrink:0;background:rgba(34,213,122,.15);border:1px solid rgba(34,213,122,.25);display:flex;align-items:center;justify-content:center;font-size:.68rem;color:var(--g); }
+
+  .auth-panel-right {
+    display: flex; align-items: flex-start; justify-content: center;
+    padding: 40px 24px; overflow-y: auto;
+  }
+  .auth-form-box { width: 100%; max-width: 420px; padding: 20px 0; animation: fadeUp .45s ease; }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(18px)} to{opacity:1;transform:translateY(0)} }
+
+  .afb-logo { display:flex;align-items:center;gap:9px;margin-bottom:24px;justify-content:center; }
+  .afb-logo-icon { width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,var(--g),var(--gd));display:flex;align-items:center;justify-content:center;font-size:.85rem;box-shadow:0 0 14px rgba(34,213,122,.35); }
+  .afb-logo span { font-size:1.1rem;font-weight:800;color:var(--t); }
+  .afb-title { font-size:1.45rem;font-weight:900;color:var(--t);margin-bottom:4px;letter-spacing:-.3px; }
+  .afb-sub   { font-size:.8rem;color:var(--t3);margin-bottom:24px; }
+
+  .form-label { color:var(--t2);font-size:.75rem;font-weight:600;margin-bottom:4px; }
+  .form-control {
+    background:rgba(255,255,255,.92)!important;border:1px solid var(--bor2)!important;
+    color:var(--t)!important;border-radius:9px!important;padding:10px 12px!important;font-size:.83rem!important;
+  }
+  .form-control::placeholder { color:var(--t3)!important; }
+  .form-control:focus { background:#fff!important;border-color:rgba(22,163,74,.45)!important;box-shadow:0 0 0 3px rgba(22,163,74,.1)!important;color:var(--t)!important;outline:none!important; }
+  .icon-field { position:relative; }
+  .icon-field .fi { position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--t3);font-size:.78rem;pointer-events:none; }
+  .icon-field .form-control { padding-left:31px!important; }
+  .eye-btn { position:absolute;right:9px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;padding:2px; }
+
+  .btn-submit { width:100%;padding:11px;border-radius:9px;border:none;background:linear-gradient(135deg,var(--g),var(--gd));color:#fff;font-weight:700;font-size:.87rem;box-shadow:0 8px 18px rgba(22,163,74,.18);cursor:pointer;transition:all .25s; }
+  .btn-submit:hover { transform:translateY(-1px);box-shadow:0 12px 24px rgba(22,163,74,.24); }
+
+  .form-check-input:checked { background-color:var(--g)!important;border-color:var(--g)!important; }
+  .form-check-input { background-color:#fff!important;border-color:var(--bor2)!important; }
+  .form-check-label { font-size:.75rem;color:var(--t3);cursor:pointer; }
+  .auth-link { color:var(--g);font-weight:600;text-decoration:none; }
+  .auth-link:hover { opacity:.8; }
+
+  /* Password strength */
+  .pw-bar { height:3px;background:var(--bor2);border-radius:3px;overflow:hidden;margin-top:6px; }
+  .pw-bar-fill { height:100%;border-radius:3px;transition:all .3s; width:0%; }
+</style>
+
+<div class="auth-shell">
+  <div class="auth-panel-left">
+    <div class="apl-logo">
+      <div class="apl-logo-icon"><i class="bi bi-box-seam-fill text-white"></i></div>
+      <span>FreshTrack</span>
+    </div>
+      <div class="apl-title">Know what’s<br>on your shelf.</div>
+      <div class="apl-desc">Create a local inventory for your fridge, freezer and pantry.</div>
+      <div class="apl-feature">See expiry dates at a glance</div>
+    <div class="apl-feature"><div class="apl-feature-dot"><i class="bi bi-check2"></i></div>Invite family &amp; share inventory</div>
+    <div class="apl-feature"><div class="apl-feature-dot"><i class="bi bi-check2"></i></div>Recipes from expiring items</div>
+  </div>
+
+  <div class="auth-panel-right">
+    <div class="auth-form-box">
+      <div class="afb-logo d-lg-none">
+        <div class="afb-logo-icon"><i class="bi bi-box-seam-fill text-white"></i></div>
+        <span>FreshTrack</span>
+      </div>
+      <div class="afb-title">Create Account</div>
+      <div class="afb-sub">Fill in your details to get started.</div>
+      <div class="text-center mb-3">
+        <a href="{{ url_for('landing') }}" style="font-size:.75rem;color:var(--t3);text-decoration:none;display:inline-flex;align-items:center;gap:4px;transition:color .2s" onmouseover="this.style.color='var(--g)'" onmouseout="this.style.color='var(--t3)'">
+          <i class="bi bi-arrow-left"></i> Back to Home
+        </a>
+      </div>
+
+      <form method="POST" action="{{ url_for('register') }}" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="row g-3">
+          <div class="col-6">
+            <label class="form-label">First Name <span class="text-danger">*</span></label>
+            <input type="text" name="first_name" class="form-control" placeholder="First name" required>
+          </div>
+          <div class="col-6">
+            <label class="form-label">Last Name <span class="text-danger">*</span></label>
+            <input type="text" name="last_name" class="form-control" placeholder="Last name" required>
+          </div>
+          <div class="col-12">
+            <label class="form-label">Username <span class="text-danger">*</span></label>
+            <div class="icon-field">
+              <i class="bi bi-at fi"></i>
+              <input type="text" name="username" class="form-control" placeholder="Choose a username" required>
+            </div>
+          </div>
+          <div class="col-12">
+            <label class="form-label">Email Address <span class="text-danger">*</span></label>
+            <div class="icon-field">
+              <i class="bi bi-envelope-fill fi"></i>
+              <input type="email" name="email" class="form-control" placeholder="name@example.test" required>
+            </div>
+          </div>
+          <div class="col-12">
+            <label class="form-label">Phone <span class="text-muted" style="font-size:.68rem">(optional)</span></label>
+            <div class="icon-field">
+              <i class="bi bi-telephone-fill fi"></i>
+              <input type="tel" name="phone" class="form-control" placeholder="Optional phone number">
+            </div>
+          </div>
+          <div class="col-12">
+            <label class="form-label">Password <span class="text-danger">*</span></label>
+            <div class="icon-field">
+              <i class="bi bi-lock-fill fi"></i>
+              <input type="password" name="password" id="pw1" class="form-control" placeholder="Min. 8 characters" required oninput="checkPw(this)">
+              <button type="button" class="eye-btn" onclick="togglePw('pw1',this)">
+                <i class="bi bi-eye-fill" style="color:var(--t3);font-size:.78rem"></i>
+              </button>
+            </div>
+            <div class="pw-bar mt-1"><div class="pw-bar-fill" id="pwFill"></div></div>
+            <div id="pwLabel" style="font-size:.68rem;margin-top:3px;color:var(--t3)"></div>
+          </div>
+          <div class="col-12">
+            <label class="form-label">Confirm Password <span class="text-danger">*</span></label>
+            <div class="icon-field">
+              <i class="bi bi-lock-fill fi"></i>
+              <input type="password" name="confirm_password" id="pw2" class="form-control" placeholder="Repeat password" required>
+              <button type="button" class="eye-btn" onclick="togglePw('pw2',this)">
+                <i class="bi bi-eye-fill" style="color:var(--t3);font-size:.78rem"></i>
+              </button>
+            </div>
+          </div>
+      <p class="small text-muted">For a local demo, use fictional details and a unique password.</p>
+          <div class="col-12">
+            <button type="submit" class="btn-submit">
+              <i class="bi bi-person-plus-fill me-2"></i>Create Account
+            </button>
+          </div>
+        </div>
+      </form>
+
+      <p class="text-center mt-4 mb-0" style="font-size:.78rem;color:var(--t3)">
+        Already have an account? <a href="{{ url_for('login') }}" class="auth-link">Sign in</a>
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+function togglePw(id, btn) {
+  const el = document.getElementById(id);
+  el.type = el.type === 'password' ? 'text' : 'password';
+  btn.querySelector('i').className = el.type === 'password' ? 'bi bi-eye-fill' : 'bi bi-eye-slash-fill';
+  btn.querySelector('i').style.color = 'var(--t3)'; btn.querySelector('i').style.fontSize = '.78rem';
+}
+function checkPw(el) {
+  const v = el.value; let s = 0;
+  if (v.length >= 8) s++;
+  if (/[A-Z]/.test(v)) s++;
+  if (/[0-9]/.test(v)) s++;
+  if (/[^A-Za-z0-9]/.test(v)) s++;
+  const clrs = ['#f87171','#fb923c','#22d57a','#22d57a'];
+  const lbls = ['Weak','Fair','Strong','Very Strong'];
+  const fill = document.getElementById('pwFill');
+  const lbl  = document.getElementById('pwLabel');
+  fill.style.width = (s * 25) + '%';
+  fill.style.background = clrs[s-1] || 'transparent';
+  lbl.textContent = v ? lbls[s-1] || '' : '';
+  lbl.style.color = clrs[s-1] || 'var(--t3)';
+}
+</script>
+{% endblock %}
